@@ -1,0 +1,38 @@
+{
+  "architecture": "LeNet-подібна CNN: conv(1→16) → pool → conv(16→32) → pool → fc(1568→128) → fc(128→10)",
+  "epochs": 3,
+  "batch_size": 128,
+  "learning_rate": 0.001,
+  "optimizer": "Adam",
+  "test_accuracy": 0.9881,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.22173143776655196,
+      "test_accuracy": 0.9764
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.059769822053114575,
+      "test_accuracy": 0.9872
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.04245796803633372,
+      "test_accuracy": 0.9881
+    }
+  ],
+  "train_time_s": 44.4,
+  "device": "Tesla T4",
+  "environment": "Google Colab",
+  "libraries": {
+    "python": "3.13.16",
+    "numpy": "2.4.6",
+    "scipy": "1.16.3",
+    "numba": "0.64.0",
+    "torch": "2.14.1+cu130",
+    "cupy": "14.0.1",
+    "pandas": "2.2.3"
+  },
+  "parameters": 206922
+}
