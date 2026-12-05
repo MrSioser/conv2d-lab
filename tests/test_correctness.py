@@ -10,6 +10,13 @@ F = torch.nn.functional
 
 from convlab.algorithms import ALGORITHMS, Im2ColConv, get_algorithm, im2col  # noqa: E402
 
+
+def get_or_skip(name):
+    """Алгоритм або пропуск тесту, якщо він недоступний (напр. немає GPU)."""
+    if not ALGORITHMS[name].is_available():
+        pytest.skip(f"{name} недоступний у цьому середовищі")
+    return get_algorithm(name)
+
 # Допустима похибка відносно еталона.
 TOLERANCE = {
     np.float64: dict(rtol=1e-9, atol=1e-9),
@@ -48,13 +55,13 @@ def make_inputs(cfg, dtype, seed=0):
 @pytest.mark.parametrize("cfg", CONFIGS, ids=lambda c: "x".join(map(str, c[:7])) + f"_s{c[7]}_p{c[8]}")
 @pytest.mark.parametrize("dtype", [np.float64, np.float32], ids=["f64", "f32"])
 def test_matches_torch(name, cfg, dtype):
-    algo = get_algorithm(name)
+    algo = get_or_skip(name)
     x, w, b = make_inputs(cfg, dtype)
     stride, padding = cfg[7], cfg[8]
     if not algo.supports(x.shape, w.shape, stride, padding):
         pytest.skip(f"{name} не підтримує цю конфігурацію")
 
-    y = algo.forward(x, w, b, stride=stride, padding=padding)
+    y = algo.run_host(x, w, b, stride=stride, padding=padding)
     y_ref = reference(x, w, b, stride, padding)
 
     assert y.shape == y_ref.shape
@@ -65,9 +72,9 @@ def test_matches_torch(name, cfg, dtype):
 
 @pytest.mark.parametrize("name", list(ALGORITHMS))
 def test_without_bias(name):
-    algo = get_algorithm(name)
+    algo = get_or_skip(name)
     x, w, _ = make_inputs((1, 2, 6, 6, 3, 3, 3, 1, 1), np.float64)
-    np.testing.assert_allclose(algo(x, w, padding=1), reference(x, w, None, 1, 1), rtol=1e-9, atol=1e-9)
+    np.testing.assert_allclose(algo.run_host(x, w, padding=1), reference(x, w, None, 1, 1), rtol=1e-9, atol=1e-9)
 
 
 def test_winograd_rejects_unsupported():

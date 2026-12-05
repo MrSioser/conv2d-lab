@@ -83,7 +83,8 @@ class DirectNumba(Conv2DBase):
     name = "direct_numba"
     title = "Пряма згортка (Numba)"
 
-    def supports(self, x_shape, w_shape, stride=1, padding=0):
+    @classmethod
+    def is_available(cls):
         return NUMBA_AVAILABLE
 
     def _compute(self, x, w, sh, sw):

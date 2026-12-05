@@ -7,10 +7,11 @@ name = "convlab"
 version = "0.1.0"
 description = "Дослідження методів і засобів реалізації двовимірних згорток у нейронних мережах"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.26", "scipy>=1.11", "numba>=0.59"]
+dependencies = ["numpy>=1.26", "scipy>=1.11", "numba>=0.59", "pandas>=2.0"]
 
 [project.optional-dependencies]
-torch = ["torch>=2.2"]
+torch = ["torch>=2.2", "torchvision>=0.17"]
+gpu = ["cupy-cuda12x>=13"]
 dev = ["pytest>=8"]
 
 [tool.setuptools.packages.find]

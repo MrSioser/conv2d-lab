@@ -11,8 +11,9 @@
 
 Складність на одну пару каналів: O(H*W*log(H*W)) замість O(H*W*KH*KW), тому FFT
 виграє для великих ядер і програє для малих (3×3), де накладні витрати
-перетворень переважають. Додатковий мінус — комплексні проміжні масиви й більша
-числова похибка у float32.
+перетворень переважають. Окремо доводиться перетворювати кожне ядро (OC×C
+перетворень за виклик), а stride > 1 не зменшує обсяг обчислень, бо спершу
+рахується повна згортка. Додатковий мінус — великі комплексні проміжні масиви.
 """
 
 from __future__ import annotations
@@ -21,6 +22,20 @@ import numpy as np
 from scipy import fft as sfft
 
 from .base import Conv2DBase
+
+
+def _spectral_product(x_f, w_f, xp):
+    """Σ_c X[n, c] · K[o, c] для кожної частоти як пакетне множення матриць.
+
+    Для кожної частоти (x, y) це добуток матриць (N, C) @ (C, OC). Запис через
+    ``matmul`` використовує BLAS (на GPU — cuBLAS) і швидший за ``einsum``.
+    """
+    n, c, fh, fw = x_f.shape
+    oc = w_f.shape[0]
+    a = x_f.transpose(2, 3, 0, 1).reshape(fh * fw, n, c)
+    b = w_f.transpose(2, 3, 1, 0).reshape(fh * fw, c, oc)
+    y = xp.matmul(a, b)  # (FH*FW, N, OC)
+    return y.reshape(fh, fw, n, oc).transpose(2, 3, 0, 1)
 
 
 class FFTConv(Conv2DBase):
@@ -41,7 +56,7 @@ class FFTConv(Conv2DBase):
         w_f = sfft.rfft2(w_flipped, s=(fh, fw), workers=-1)  # (OC, C, FH, FW/2+1)
 
         # Добуток спектрів і сума по вхідних каналах.
-        y_f = np.einsum("ncxy,ocxy->noxy", x_f, w_f, optimize=True)
+        y_f = _spectral_product(x_f, w_f, np)
         y_full = sfft.irfft2(y_f, s=(fh, fw), workers=-1)
 
         # «valid»-частина повної згортки = взаємна кореляція без доповнення.
