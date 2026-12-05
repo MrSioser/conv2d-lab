@@ -5,6 +5,8 @@ pandas>=2.0
 psutil>=5.9
 torch>=2.2
 torchvision>=0.17
+streamlit>=1.40
+altair>=5
 pytest>=8
 # GPU (лише з NVIDIA CUDA; у Google Colab уже встановлено):
 # cupy-cuda12x>=13
