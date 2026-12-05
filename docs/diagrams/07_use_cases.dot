@@ -1,0 +1,29 @@
+digraph G {
+  graph [rankdir=LR, fontname="DejaVu Sans", fontsize=13, pad=0.3, nodesep=0.3, ranksep=0.9, dpi=200];
+  node  [fontname="DejaVu Sans", fontsize=10.5];
+  edge  [arrowhead=none, color="#334155"];
+
+  user [label="Користувач", shape=none, image="actor.png", imagepos="tc", labelloc=b, height=1.4, fontsize=12];
+  res  [label="Дослідник /\nадміністратор", shape=none, image="actor.png", imagepos="tc", labelloc=b, height=1.6, fontsize=12];
+
+  subgraph cluster_sys { label="Система ConvLab"; style="rounded"; color="#64748b"; margin=16;
+    node [shape=ellipse, style=filled, fillcolor="#eef2ff", color="#4f46e5"];
+    u1 [label="Розпізнати рукописну цифру"];
+    u2 [label="Обрати алгоритм згортки"];
+    u3 [label="Переглянути карти ознак\nі час шарів"];
+    u4 [label="Порівняти алгоритми\nна власному шарі"];
+    u5 [label="Зберегти результат\nпорівняння в БД"];
+    u6 [label="Переглянути результати\nекспериментів"];
+    u7 [label="Експортувати дані (CSV)"];
+    u8 [label="Запустити експерименти"];
+    u9 [label="Навчити модель CNN"];
+    u10 [label="Запустити тести"];
+  }
+  user -> {u1 u4 u6};
+  res  -> {u8 u9 u10};
+  edge [style=dashed, arrowhead=vee, fontname="DejaVu Sans", fontsize=9];
+  u1 -> u2 [label="«include»"];
+  u1 -> u3 [label="«extend»", dir=back, arrowtail=vee, arrowhead=none];
+  u4 -> u5 [label="«extend»", dir=back, arrowtail=vee, arrowhead=none];
+  u6 -> u7 [label="«extend»", dir=back, arrowtail=vee, arrowhead=none];
+}

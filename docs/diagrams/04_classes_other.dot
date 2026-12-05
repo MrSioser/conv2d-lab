@@ -1,0 +1,45 @@
+digraph G {
+  graph [rankdir=LR, fontname="DejaVu Sans", pad=0.3, nodesep=0.5, ranksep=0.9, dpi=200];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=plain];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#334155"];
+
+  cfg [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eef2ff" color="#4f46e5">
+    <tr><td><i>«dataclass»</i><br/><b>ConvConfig</b></td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ source: str<br/>+ layer: str<br/>+ n, c, h, w: int<br/>+ oc, kh, kw: int<br/>+ stride: int<br/>+ padding: int<br/>+ dtype: str</td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ out_hw: (int, int)<br/>+ macs: int<br/>+ label: str<br/>+ make_inputs(seed): (x, w, b)<br/>+ with_batch(n): ConvConfig</td></tr></table>>];
+
+  exp [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eef2ff" color="#4f46e5">
+    <tr><td><i>«dataclass»</i><br/><b>Experiment</b></td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ name: str<br/>+ title: str<br/>+ configs: list[ConvConfig]<br/>+ description: str</td></tr></table>>];
+
+  bench [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f8fafc" color="#64748b">
+    <tr><td><i>«module»</i><br/><b>benchmark</b></td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ EXPERIMENTS: dict[str, Experiment]<br/>+ MAX_MACS: dict[str, float]</td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ measure(algo, cfg, ...): dict<br/>+ reference_output(cfg): ndarray<br/>+ run_experiment(name, device, db_path, ...)</td></tr></table>>];
+
+  base [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eef2ff" color="#4f46e5">
+    <tr><td><i>«abstract»</i><br/><b>Conv2DBase</b></td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">(див. діаграму класів<br/>алгоритмів)</td></tr></table>>];
+
+  net [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eef2ff" color="#4f46e5">
+    <tr><td><b>ConvNet</b></td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ algo: Conv2DBase<br/>+ xp: module<br/>+ params: dict[str, array]<br/>+ layer_times: dict[str, float]<br/>+ calls: int</td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ from_file(path, algorithm): ConvNet<br/>+ forward(x, timed, keep): (logits, maps)<br/>+ predict(x): ndarray<br/>+ reset_timers()<br/>- _layer(layer, x)</td></tr></table>>];
+
+  model [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f8fafc" color="#64748b">
+    <tr><td><i>«module»</i><br/><b>nn.model</b></td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ ARCHITECTURE: list[dict]<br/>+ MNIST_MEAN, MNIST_STD</td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ build_torch_model(): nn.Sequential<br/>+ export_weights(model, path, meta)<br/>+ load_weights(path): dict<br/>+ preprocess(images): ndarray</td></tr></table>>];
+
+  db [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#ecfdf5" color="#059669">
+    <tr><td><i>«module»</i><br/><b>db</b></td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ SCHEMA: str</td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ connect(path): Connection<br/>+ get_or_create_device(conn, info): int<br/>+ get_or_create_algorithm(conn, algo): int<br/>+ get_or_create_config(conn, cfg): int<br/>+ run_exists(conn, ...): bool<br/>+ insert_benchmark_run(conn, ...)<br/>+ insert_inference_run(conn, ...)<br/>+ load_benchmarks(path): DataFrame<br/>+ load_inference(path): DataFrame</td></tr></table>>];
+
+  exp -> cfg [dir=back, arrowtail=diamond, arrowhead=none, headlabel="  1..*"];
+  bench -> exp [arrowhead=vee, style=dashed, label="«use»"];
+  bench -> base [arrowhead=vee, style=dashed, label="«use»"];
+  bench -> db [arrowhead=vee, style=dashed, label="«use»"];
+  net -> base [arrowhead=none, dir=back, arrowtail=odiamond, headlabel="1 "];
+  net -> model [arrowhead=vee, style=dashed, label="«use»"];
+}

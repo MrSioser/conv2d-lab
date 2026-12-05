@@ -1,0 +1,43 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", pad=0.3, nodesep=0.5, ranksep=0.32, dpi=200, splines=polyline];
+  node  [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#ffffff", color="#1e293b", penwidth=1.3, width=3.6, margin="0.15,0.06"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#1e293b", arrowsize=0.7];
+
+  s [label="Початок", shape=box, style="rounded,filled", width=1.8, group="main"];
+  in [label="Вхід: x (N, C, H, W), w (OC, C, KH, KW),
+b (OC), stride, padding", shape=parallelogram, group="main"];
+  s -> in;
+  pad [label="Перевірка аргументів,
+доповнення входу нулями", shape=box, group="main"];
+  in -> pad;
+  len [label="FH = next_fast_len(H + KH − 1)
+FW = next_fast_len(W + KW − 1)", shape=box, group="main"];
+  pad -> len;
+  flip [label="Перевернути ядра по осях h і w
+(кореляція → згортка)", shape=box, group="main"];
+  len -> flip;
+  fx [label="X̂ = rFFT2(x) розміром FH × FW", shape=box, peripheries=2, group="main"];
+  flip -> fx;
+  fw [label="K̂ = rFFT2(перевернуті ядра) розміром FH × FW", shape=box, peripheries=2, group="main"];
+  fx -> fw;
+  mul [label="Для кожної частоти (u, v):
+Ŷ[:, :, u, v] = X̂[:, :, u, v] · K̂[:, :, u, v]ᵀ
+(N × C) · (C × OC)", shape=box, peripheries=2, group="main"];
+  fw -> mul;
+  ifft [label="y_full = irFFT2(Ŷ)", shape=box, peripheries=2, group="main"];
+  mul -> ifft;
+  crop [label="Вирізати valid-частину:
+y = y_full[:, :, KH−1 : H, KW−1 : W]", shape=box, group="main"];
+  ifft -> crop;
+  dst [label="stride > 1?", shape=diamond, width=3.0, height=1.1, group="main"];
+  crop -> dst;
+  sub [label="Проріджування: y = y[:, :, ::stride, ::stride]", shape=box, group="main"];
+  dst -> sub [xlabel="Так"];
+  bias [label="y = y + b", shape=box, group="main"];
+  sub -> bias;
+  out [label="Вихід: y (N, OC, OH, OW)", shape=parallelogram, group="main"];
+  bias -> out;
+  f [label="Кінець", shape=box, style="rounded,filled", width=1.8, group="main"];
+  out -> f;
+  dst -> bias [xlabel="Ні"];
+}

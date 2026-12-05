@@ -1,0 +1,45 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", pad=0.3, nodesep=0.5, ranksep=0.32, dpi=200, splines=polyline];
+  node  [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#ffffff", color="#1e293b", penwidth=1.3, width=3.6, margin="0.15,0.06"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#1e293b", arrowsize=0.7];
+
+  s [label="Початок", shape=box, style="rounded,filled", width=1.8, group="main"];
+  in [label="Вхід: x (N, C, H, W), w (OC, C, KH, KW),
+b (OC), stride, padding", shape=parallelogram, group="main"];
+  s -> in;
+  chk [label="Аргументи
+коректні?", shape=diamond, width=3.0, height=1.1, group="main"];
+  in -> chk;
+  pad [label="Доповнити вхід нулями (padding)", shape=box, group="main"];
+  chk -> pad [xlabel="Так"];
+  osz [label="OH = (H + 2·pad − KH) / stride + 1
+OW = (W + 2·pad − KW) / stride + 1", shape=box, group="main"];
+  pad -> osz;
+  l1 [label="Цикл для n = 0…N−1, o = 0…OC−1", shape=hexagon, group="main"];
+  osz -> l1;
+  l2 [label="Цикл для i = 0…OH−1, j = 0…OW−1", shape=hexagon, group="main"];
+  l1 -> l2;
+  acc0 [label="s = 0", shape=box, group="main"];
+  l2 -> acc0;
+  l3 [label="Цикл для c = 0…C−1, p = 0…KH−1, q = 0…KW−1", shape=hexagon, group="main"];
+  acc0 -> l3;
+  mac [label="s = s + x[n, c, i·stride + p, j·stride + q] · w[o, c, p, q]", shape=box, group="main"];
+  l3 -> mac;
+  e3 [label="Кінець циклу по c, p, q", shape=hexagon, group="main"];
+  mac -> e3;
+  st [label="y[n, o, i, j] = s + b[o]", shape=box, group="main"];
+  e3 -> st;
+  e2 [label="Кінець циклу по i, j", shape=hexagon, group="main"];
+  st -> e2;
+  e1 [label="Кінець циклу по n, o", shape=hexagon, group="main"];
+  e2 -> e1;
+  out [label="Вихід: y (N, OC, OH, OW)", shape=parallelogram, group="main"];
+  e1 -> out;
+  f [label="Кінець", shape=box, style="rounded,filled", width=1.8, group="main"];
+  out -> f;
+  err [label="Повідомлення про помилку
+(ValueError)", shape=box];
+  chk -> err [xlabel="Ні"];
+  err -> f;
+  {rank=same; chk; err};
+}

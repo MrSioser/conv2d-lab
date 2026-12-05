@@ -1,0 +1,40 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", pad=0.3, nodesep=0.7, ranksep=0.6, dpi=200];
+  node  [fontname="DejaVu Sans", fontsize=11];
+  edge  [fontname="DejaVu Sans", fontsize=9.5, color="#334155", arrowsize=0.7];
+
+  // Зовнішні сутності
+  user  [label="Користувач", shape=box, style=filled, fillcolor="#fef3c7", color="#d97706", penwidth=1.5];
+  src   [label="Набір даних\nMNIST", shape=box, style=filled, fillcolor="#fef3c7", color="#d97706", penwidth=1.5];
+
+  // Процеси (нотація Гейна–Сарсона: номер угорі)
+  node [shape=plain];
+  p1 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#eef2ff" color="#4f46e5"><tr><td><b>1.0</b></td></tr><tr><td>Формування вхідних<br/>даних шару</td></tr></table>>];
+  p2 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#eef2ff" color="#4f46e5"><tr><td><b>2.0</b></td></tr><tr><td>Обчислення згортки<br/>обраним алгоритмом</td></tr></table>>];
+  p3 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#eef2ff" color="#4f46e5"><tr><td><b>3.0</b></td></tr><tr><td>Вимірювання часу, пам'яті<br/>й похибки</td></tr></table>>];
+  p4 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#eef2ff" color="#4f46e5"><tr><td><b>4.0</b></td></tr><tr><td>Навчання CNN</td></tr></table>>];
+  p5 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#eef2ff" color="#4f46e5"><tr><td><b>5.0</b></td></tr><tr><td>Інференс CNN</td></tr></table>>];
+  p6 [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="6" style="rounded" bgcolor="#eef2ff" color="#4f46e5"><tr><td><b>6.0</b></td></tr><tr><td>Візуалізація<br/>результатів</td></tr></table>>];
+
+  // Сховища даних
+  d1 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#ecfdf5" color="#059669"><tr><td><b>D1</b></td><td>База даних результатів</td></tr></table>>];
+  d2 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#ecfdf5" color="#059669"><tr><td><b>D2</b></td><td>Ваги моделі</td></tr></table>>];
+  d3 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="6" bgcolor="#ecfdf5" color="#059669"><tr><td><b>D3</b></td><td>Тестова вибірка</td></tr></table>>];
+
+  user -> p1 [label="параметри шару"];
+  p1 -> p2   [label="вхід, ваги, зсув"];
+  p2 -> p3   [label="результат згортки"];
+  p1 -> p3   [label="еталонний\nрезультат"];
+  p3 -> d1   [label="час, пам'ять,\nпохибка"];
+  src -> p4  [label="навчальні\nзображення"];
+  p4 -> d2   [label="ваги"];
+  p4 -> d3   [label="тестові\nзображення"];
+  d2 -> p5   [label="ваги"];
+  d3 -> p5   [label="зображення,\nмітки"];
+  user -> p5 [label="зображення,\nалгоритм"];
+  p5 -> p2   [label="згорткові шари"];
+  p5 -> d1   [label="точність,\nчас шарів"];
+  d1 -> p6   [label="результати"];
+  p5 -> p6   [label="клас, ймовірності,\nкарти ознак"];
+  p6 -> user [label="графіки,\nтаблиці"];
+}

@@ -1,0 +1,45 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", pad=0.3, nodesep=0.5, ranksep=0.32, dpi=200, splines=polyline];
+  node  [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#ffffff", color="#1e293b", penwidth=1.3, width=3.6, margin="0.15,0.06"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#1e293b", arrowsize=0.7];
+
+  s [label="Початок", shape=box, style="rounded,filled", width=1.8, group="main"];
+  in [label="Вхід: x (N, C, H, W), w (OC, C, 3, 3),
+b (OC), stride, padding", shape=parallelogram, group="main"];
+  s -> in;
+  chk [label="Ядро 3×3
+і stride = 1?", shape=diamond, width=3.0, height=1.1, group="main"];
+  in -> chk;
+  pad [label="Доповнити вхід нулями (padding)", shape=box, group="main"];
+  chk -> pad [xlabel="Так"];
+  tiles [label="OH = H − 2, OW = W − 2
+TH = ⌈OH / 2⌉, TW = ⌈OW / 2⌉, P = N·TH·TW;
+доповнити вхід до (2·TH + 2) × (2·TW + 2)", shape=box, group="main"];
+  pad -> tiles;
+  d [label="Блоки входу 4×4 з кроком 2 →
+матриця D розміром 16 × (C·P)", shape=box, group="main"];
+  tiles -> d;
+  v [label="V = (Bᵀ ⊗ Bᵀ) · D   [перетворення входу]", shape=box, peripheries=2, group="main"];
+  d -> v;
+  u [label="U = (G ⊗ G) · W₉   [перетворення ядер]", shape=box, peripheries=2, group="main"];
+  v -> u;
+  m [label="M[k] = U[k] · V[k], k = 1…16
+(16 множень матриць (OC × C) · (C × P))", shape=box, peripheries=2, group="main"];
+  u -> m;
+  y [label="Y = (Aᵀ ⊗ Aᵀ) · M   [зворотне перетворення]", shape=box, peripheries=2, group="main"];
+  m -> y;
+  asm [label="Зібрати блоки 2×2 у вихід,
+обрізати до OH × OW", shape=box, group="main"];
+  y -> asm;
+  bias [label="y = y + b", shape=box, group="main"];
+  asm -> bias;
+  out [label="Вихід: y (N, OC, OH, OW)", shape=parallelogram, group="main"];
+  bias -> out;
+  f [label="Кінець", shape=box, style="rounded,filled", width=1.8, group="main"];
+  out -> f;
+  err [label="Алгоритм не підтримує параметри
+(NotImplementedError)", shape=box];
+  chk -> err [xlabel="Ні"];
+  err -> f;
+  {rank=same; chk; err};
+}

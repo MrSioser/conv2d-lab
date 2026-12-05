@@ -1,0 +1,51 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", pad=0.3, nodesep=0.5, ranksep=0.32, dpi=200, splines=polyline];
+  node  [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#ffffff", color="#1e293b", penwidth=1.3, width=3.6, margin="0.15,0.06"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#1e293b", arrowsize=0.7];
+
+  s [label="Початок", shape=box, style="rounded,filled", width=1.8, group="main"];
+  in [label="Вхід: алгоритм, конфігурація шару", shape=parallelogram, group="main"];
+  s -> in;
+  gen [label="Згенерувати x, w, b
+(нормальний розподіл, фіксоване зерно)", shape=box, group="main"];
+  in -> gen;
+  sup [label="Алгоритм підтримує
+параметри?", shape=diamond, width=3.0, height=1.1, group="main"];
+  gen -> sup;
+  dev [label="Скопіювати x, w, b на пристрій алгоритму", shape=box, group="main"];
+  sup -> dev [xlabel="Так"];
+  wl [label="Прогрів: 2 виклики", shape=hexagon, group="main"];
+  dev -> wl;
+  wc [label="Згортка + синхронізація пристрою", shape=box, group="main"];
+  wl -> wc;
+  we [label="Кінець прогріву", shape=hexagon, group="main"];
+  wc -> we;
+  rep [label="R = обмежити(1 с / час одного виклику, 3, 30)", shape=box, group="main"];
+  we -> rep;
+  tl [label="Цикл r = 1…R", shape=hexagon, group="main"];
+  rep -> tl;
+  tc [label="t[r] = час (згортка + синхронізація)", shape=box, group="main"];
+  tl -> tc;
+  te [label="Кінець циклу по r", shape=hexagon, group="main"];
+  tc -> te;
+  e2e [label="Час e2e: копіювання на пристрій → згортка →
+копіювання назад (до 5 разів)", shape=box, group="main"];
+  te -> e2e;
+  err [label="Похибка відносно PyTorch (float64):
+max |y − y_ref|, відносна похибка", shape=box, peripheries=2, group="main"];
+  e2e -> err;
+  mem [label="Пікова пам'ять окремим викликом
+(tracemalloc / гачок CuPy / torch.cuda)", shape=box, peripheries=2, group="main"];
+  err -> mem;
+  st [label="Медіана, мінімум, стандартне відхилення t;
+GFLOPS = 2 · MAC / медіана", shape=box, group="main"];
+  mem -> st;
+  out [label="Результат: статус «ok», час, пам'ять, похибка", shape=parallelogram, group="main"];
+  st -> out;
+  f [label="Кінець", shape=box, style="rounded,filled", width=1.8, group="main"];
+  out -> f;
+  uns [label="Результат: статус «unsupported»", shape=parallelogram];
+  sup -> uns [xlabel="Ні"];
+  uns -> f;
+  {rank=same; sup; uns};
+}

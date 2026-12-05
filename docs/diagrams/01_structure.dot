@@ -1,0 +1,51 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=14, pad=0.3, nodesep=0.6, ranksep=0.75, dpi=200, newrank=true, compound=true];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", fillcolor="#eef2ff", color="#4f46e5", margin="0.15,0.08"];
+  edge  [fontname="DejaVu Sans", fontsize=9.5, color="#334155", arrowsize=0.7];
+
+  user [label="Користувач", style="filled", fillcolor="#fef3c7", color="#d97706"];
+
+  subgraph cluster_ui { label="Рівень представлення: веб-інтерфейс (Streamlit)"; style="rounded,dashed"; color="#64748b"; margin=14;
+    ui_demo [label="Демо:\nрозпізнавання цифр"];
+    ui_cmp  [label="Порівняння\nалгоритмів"];
+    ui_res  [label="Результати\nекспериментів"];
+  }
+
+  subgraph cluster_core { label="Рівень обробки: бібліотека convlab"; style="rounded,dashed"; color="#64748b"; margin=14;
+    nn    [label="Модуль нейромережі (nn)\nнавчання, рушій інференсу"];
+    bench [label="Модуль бенчмарків (benchmark)\nконфігурації, вимірювання,\nексперименти"];
+    algos [label="Модуль алгоритмів згортки (algorithms)\n5 реалізацій CPU, 4 реалізації GPU,\n2 бібліотечні еталони"];
+    { rank=same; nn; bench; }
+  }
+
+  subgraph cluster_data { label="Рівень даних"; style="rounded,dashed"; color="#64748b"; margin=14;
+    mnist   [label="MNIST", shape=note, fillcolor="#f8fafc", color="#64748b"];
+    weights [label="Ваги моделі\n(.npz)", shape=note, fillcolor="#f8fafc", color="#64748b"];
+    db      [label="База даних\nSQLite", shape=cylinder, fillcolor="#ecfdf5", color="#059669"];
+  }
+
+  subgraph cluster_hw { label="Апаратний рівень"; style="rounded"; color="#94a3b8"; margin=14;
+    cpu [label="CPU\nNumPy · BLAS · Numba · SciPy FFT", shape=box3d, fillcolor="#fff7ed", color="#ea580c"];
+    gpu [label="GPU NVIDIA\nCUDA · cuBLAS · cuFFT · cuDNN", shape=box3d, fillcolor="#fff7ed", color="#ea580c"];
+  }
+
+  user -> ui_demo [label=" зображення,\n алгоритм"];
+  user -> ui_cmp  [label=" параметри\n шару"];
+  user -> ui_res  [label=" фільтри"];
+
+  ui_demo -> nn    [label=" запит"];
+  ui_cmp  -> bench [label=" конфігурація"];
+  db -> ui_res     [label=" результати", style=dashed, constraint=false];
+
+  nn -> algos      [label=" згорткові\n шари"];
+  bench -> algos   [label=" виклик\n згортки"];
+
+  mnist -> nn      [label=" навчання,\n тест", style=dashed, constraint=false];
+  nn -> weights    [label=" експорт ваг"];
+  nn -> db         [label=" результати\n інференсу"];
+  bench -> db      [label=" результати\n вимірювань"];
+
+  algos -> cpu; algos -> gpu;
+  { rank=same; mnist; weights; db; }
+  algos -> weights [style=invis];
+}

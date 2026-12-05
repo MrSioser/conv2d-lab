@@ -1,0 +1,75 @@
+digraph G {
+  graph [rankdir=LR, fontname="DejaVu Sans", pad=0.3, nodesep=0.5, ranksep=1.1, dpi=200];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=plain];
+  edge  [color="#334155", arrowsize=0.9, dir=both, arrowtail=crow, arrowhead=tee];
+
+  devices [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#059669">
+    <tr><td bgcolor="#059669" colspan="2"><font color="white"><b>devices</b></font></td></tr>
+    <tr><td align="left" port="id"><b>PK</b> id</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">kind</td><td align="left">TEXT (cpu | gpu)</td></tr>
+    <tr><td align="left">model</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">cores</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">memory_gb</td><td align="left">REAL</td></tr>
+    <tr><td align="left">platform</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">environment</td><td align="left">TEXT</td></tr></table>>];
+
+  algorithms [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#059669">
+    <tr><td bgcolor="#059669" colspan="2"><font color="white"><b>algorithms</b></font></td></tr>
+    <tr><td align="left" port="id"><b>PK</b> id</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">name</td><td align="left">TEXT UNIQUE</td></tr>
+    <tr><td align="left">title</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">device_kind</td><td align="left">TEXT (cpu | gpu)</td></tr>
+    <tr><td align="left">is_own</td><td align="left">INTEGER (0 | 1)</td></tr></table>>];
+
+  configs [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#059669">
+    <tr><td bgcolor="#059669" colspan="2"><font color="white"><b>configs</b></font></td></tr>
+    <tr><td align="left" port="id"><b>PK</b> id</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">source</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">layer</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">batch</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">in_channels</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">height, width</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">out_channels</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">kernel_h, kernel_w</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">stride, padding</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">dtype</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">macs</td><td align="left">INTEGER</td></tr></table>>];
+
+  runs [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#4f46e5">
+    <tr><td bgcolor="#4f46e5" colspan="2"><font color="white"><b>benchmark_runs</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">experiment</td><td align="left">TEXT</td></tr>
+    <tr><td align="left"><b>FK</b> algorithm_id</td><td align="left" port="alg">INTEGER</td></tr>
+    <tr><td align="left"><b>FK</b> device_id</td><td align="left" port="dev">INTEGER</td></tr>
+    <tr><td align="left"><b>FK</b> config_id</td><td align="left" port="cfg">INTEGER</td></tr>
+    <tr><td align="left">status</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">repeats</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">time_median_ms, time_min_ms,<br align="left"/>time_std_ms, time_e2e_ms</td><td align="left">REAL</td></tr>
+    <tr><td align="left">peak_memory_mb</td><td align="left">REAL</td></tr>
+    <tr><td align="left">max_abs_error, rel_error</td><td align="left">REAL</td></tr>
+    <tr><td align="left">gflops</td><td align="left">REAL</td></tr>
+    <tr><td align="left">message</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">created_at</td><td align="left">TEXT</td></tr>
+    <tr><td align="left" colspan="2"><i>UNIQUE (experiment, algorithm_id,<br align="left"/>device_id, config_id)</i></td></tr></table>>];
+
+  inf [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="3" color="#4f46e5">
+    <tr><td bgcolor="#4f46e5" colspan="2"><font color="white"><b>inference_runs</b></font></td></tr>
+    <tr><td align="left"><b>PK</b> id</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left"><b>FK</b> algorithm_id</td><td align="left" port="alg">INTEGER</td></tr>
+    <tr><td align="left"><b>FK</b> device_id</td><td align="left" port="dev">INTEGER</td></tr>
+    <tr><td align="left">model_name</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">batch_size</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">n_images</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">accuracy</td><td align="left">REAL</td></tr>
+    <tr><td align="left">time_total_ms</td><td align="left">REAL</td></tr>
+    <tr><td align="left">time_per_image_ms</td><td align="left">REAL</td></tr>
+    <tr><td align="left">conv_time_share</td><td align="left">REAL</td></tr>
+    <tr><td align="left">layer_times_json</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">created_at</td><td align="left">TEXT</td></tr></table>>];
+
+  runs:alg:e -> algorithms:id:w;
+  runs:dev:e -> devices:id:w;
+  runs:cfg:e -> configs:id:w;
+  inf:alg:e -> algorithms:id:w;
+  inf:dev:e -> devices:id:w;
+}

@@ -1,0 +1,30 @@
+digraph G {
+  graph [rankdir=BT, fontname="DejaVu Sans", pad=0.3, nodesep=0.35, ranksep=0.7, dpi=200];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=plain];
+  edge  [arrowhead=empty, arrowsize=1.0, color="#334155"];
+
+  base [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#eef2ff" color="#4f46e5">
+    <tr><td><i>«abstract»</i><br/><b>Conv2DBase</b></td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ name: str<br/>+ title: str<br/>+ device: str<br/>+ own: bool<br/>+ xp: module</td></tr>
+    <tr><td align="left" balign="left" border="1" sides="T">+ is_available(): bool<br/>+ supports(x_shape, w_shape, stride, padding): bool<br/>+ forward(x, w, b, stride, padding): array<br/>+ run_host(x, w, b, stride, padding): ndarray<br/>+ to_device(a), to_host(a)<br/>+ synchronize()<br/><i># _compute(x, w, sh, sw): array</i><br/># _validate(...)</td></tr></table>>];
+
+  direct  [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f8fafc" color="#64748b"><tr><td><b>DirectConv</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "direct"</td></tr><tr><td align="left" balign="left" border="1" sides="T"># _compute()</td></tr></table>>];
+  numba   [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f8fafc" color="#64748b"><tr><td><b>DirectNumba</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "direct_numba"</td></tr><tr><td align="left" balign="left" border="1" sides="T"># _compute()</td></tr></table>>];
+  im2col  [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f8fafc" color="#64748b"><tr><td><b>Im2ColConv</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "im2col"</td></tr><tr><td align="left" balign="left" border="1" sides="T"># _compute()</td></tr></table>>];
+  fft     [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f8fafc" color="#64748b"><tr><td><b>FFTConv</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "fft"</td></tr><tr><td align="left" balign="left" border="1" sides="T"># _compute()</td></tr></table>>];
+  wino    [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#f8fafc" color="#64748b"><tr><td><b>WinogradConv</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "winograd"</td></tr><tr><td align="left" balign="left" border="1" sides="T">+ supports()<br/># _compute()</td></tr></table>>];
+
+  cupy    [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fff7ed" color="#ea580c"><tr><td><i>«abstract»</i><br/><b>CuPyConvBase</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">device = "gpu"<br/>xp = cupy</td></tr><tr><td align="left" balign="left" border="1" sides="T">+ is_available()<br/>+ to_host(a)<br/>+ synchronize()</td></tr></table>>];
+  dcuda   [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fff7ed" color="#ea580c"><tr><td><b>DirectCUDA</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "direct_cuda"</td></tr></table>>];
+  icuda   [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fff7ed" color="#ea580c"><tr><td><b>Im2ColCUDA</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "im2col_cuda"</td></tr></table>>];
+  fcuda   [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fff7ed" color="#ea580c"><tr><td><b>FFTCUDA</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "fft_cuda"</td></tr></table>>];
+  wcuda   [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#fff7ed" color="#ea580c"><tr><td><b>WinogradCUDA</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "winograd_cuda"</td></tr></table>>];
+
+  torch   [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#ecfdf5" color="#059669"><tr><td><i>«abstract»</i><br/><b>TorchConv</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">own = False<br/>torch_device: str</td></tr><tr><td align="left" balign="left" border="1" sides="T">+ forward()<br/>+ to_device(a), to_host(a)</td></tr></table>>];
+  tcpu    [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#ecfdf5" color="#059669"><tr><td><b>TorchCPUConv</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "torch_cpu"</td></tr></table>>];
+  tcuda   [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="4" bgcolor="#ecfdf5" color="#059669"><tr><td><b>TorchCUDAConv</b></td></tr><tr><td align="left" balign="left" border="1" sides="T">name = "torch_cuda"</td></tr></table>>];
+
+  {direct numba im2col fft wino cupy torch} -> base;
+  {dcuda icuda fcuda wcuda} -> cupy;
+  {tcpu tcuda} -> torch;
+}

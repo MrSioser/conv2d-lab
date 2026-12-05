@@ -1,0 +1,49 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", pad=0.3, nodesep=0.5, ranksep=0.32, dpi=200, splines=polyline];
+  node  [fontname="DejaVu Sans", fontsize=11, style=filled, fillcolor="#ffffff", color="#1e293b", penwidth=1.3, width=3.6, margin="0.15,0.06"];
+  edge  [fontname="DejaVu Sans", fontsize=10, color="#1e293b", arrowsize=0.7];
+
+  s [label="Початок", shape=box, style="rounded,filled", width=1.8, group="main"];
+  in [label="Вхід: назва експерименту, пристрій (CPU / GPU),
+шлях до бази даних", shape=parallelogram, group="main"];
+  s -> in;
+  sel [label="Обрати конфігурації експерименту
+і доступні алгоритми пристрою", shape=box, group="main"];
+  in -> sel;
+  db [label="Відкрити БД; зареєструвати пристрій", shape=box, group="main"];
+  sel -> db;
+  lc [label="Цикл для кожної конфігурації шару", shape=hexagon, group="main"];
+  db -> lc;
+  la [label="Цикл для кожного алгоритму", shape=hexagon, group="main"];
+  lc -> la;
+  ex [label="Результат уже
+є в БД?", shape=diamond, width=3.0, height=1.1, group="main"];
+  la -> ex;
+  lim [label="MAC перевищує
+ліміт алгоритму?", shape=diamond, width=3.0, height=1.1, group="main"];
+  ex -> lim [xlabel="Ні"];
+  ms [label="Виміряти згортку (рис. «Методика вимірювання»)", shape=box, peripheries=2, group="main"];
+  lim -> ms [xlabel="Ні"];
+  exc [label="Виникла
+помилка?", shape=diamond, width=3.0, height=1.1, group="main"];
+  ms -> exc;
+  rerr [label="Статус «error», текст помилки", shape=box, group="main"];
+  exc -> rerr [xlabel="Так"];
+  save [label="Записати результат у БД", shape=box, group="main"];
+  rerr -> save;
+  ea [label="Кінець циклу по алгоритмах", shape=hexagon, group="main"];
+  save -> ea;
+  ec [label="Кінець циклу по конфігураціях", shape=hexagon, group="main"];
+  ea -> ec;
+  stat [label="Підсумок: кількість ok / skipped /
+unsupported / error / з кешу", shape=parallelogram, group="main"];
+  ec -> stat;
+  f [label="Кінець", shape=box, style="rounded,filled", width=1.8, group="main"];
+  stat -> f;
+  skip [label="Статус «skipped»", shape=box];
+  ex -> ea [xlabel="Так (пропустити)"];
+  lim -> skip [xlabel="Так"];
+  skip -> save;
+  exc -> save [xlabel="Ні"];
+  {rank=same; lim; skip};
+}

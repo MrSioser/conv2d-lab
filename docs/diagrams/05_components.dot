@@ -1,0 +1,42 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", fontsize=13, pad=0.3, nodesep=0.45, ranksep=0.8, dpi=200, compound=true, splines=ortho, newrank=true];
+  node  [fontname="DejaVu Sans", fontsize=10.5, shape=component, style=filled, fillcolor="#eef2ff", color="#4f46e5", width=1.6];
+  edge  [style=dashed, arrowhead=vee, arrowsize=0.7, color="#475569"];
+
+  tests [label="tests\n(pytest)", fillcolor="#fef3c7", color="#d97706"];
+  colab [label="notebooks/\ncolab_run.ipynb", fillcolor="#fef3c7", color="#d97706"];
+  subgraph cluster_app { label="app — веб-інтерфейс"; style="rounded"; color="#64748b";
+    ui [label="app · page_home · page_demo ·\npage_compare · page_results · common"];
+  }
+  { rank=same; tests; ui; colab; }
+
+  subgraph cluster_lib { label="convlab — обчислювальне ядро"; style="rounded"; color="#64748b"; margin=16;
+    benchmark  [label="benchmark\nconfigs · measure ·\nexperiments"];
+    nn         [label="nn\nmodel · train ·\nengine · inference"];
+    algorithms [label="algorithms\nbase · direct · im2col · fft ·\nwinograd · gpu · torch_ref"];
+    dbm        [label="db"];
+    dev        [label="device_info"];
+    { rank=same; benchmark; nn; }
+    { rank=same; algorithms; dbm; dev; }
+  }
+
+  subgraph cluster_ext { label="Сторонні бібліотеки"; style="rounded"; color="#94a3b8"; margin=16;
+    node [fillcolor="#f8fafc", color="#64748b", width=1.2];
+    numpy [label="NumPy"]; scipy [label="SciPy"]; numba [label="Numba"]; cupy [label="CuPy"];
+    torch [label="PyTorch"]; tv [label="torchvision"]; sqlite [label="sqlite3"]; pandas [label="pandas"];
+    st [label="Streamlit,\nAltair"]; pil [label="Pillow"];
+    { rank=same; numpy; scipy; numba; cupy; torch; tv; sqlite; pandas; st; pil; }
+  }
+
+  tests -> benchmark [lhead=cluster_lib];
+  tests -> ui;
+  colab -> nn [lhead=cluster_lib];
+  ui -> benchmark [lhead=cluster_lib];
+
+  benchmark -> algorithms; benchmark -> dbm; nn -> algorithms; nn -> dbm; benchmark -> dev; nn -> dev;
+
+  algorithms -> {numpy scipy numba cupy torch};
+  nn -> {torch tv};
+  dbm -> {sqlite pandas};
+  ui -> {st pil} ;
+}
