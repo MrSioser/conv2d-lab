@@ -8,7 +8,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from common import ALGO_ORDER, DB_PATH, algo_title, db_mtime, file_status, load_benchmarks, load_inference
+from common import ALGO_ORDER, DB_PATH, algo_title, color_scale, db_mtime, file_status, load_benchmarks, load_inference
 
 file_status()
 st.title("📊 Результати експериментів")
@@ -35,9 +35,8 @@ y_scale = alt.Scale(type="log") if log_scale else alt.Scale(type="linear")
 # тому для них — symlog: майже логарифмічна, але визначена в нулі.
 bar_scale = alt.Scale(type="symlog", constant=0.01) if log_scale else alt.Scale(type="linear")
 TICKS = [0, 0.1, 1, 10, 100, 1000, 10000]
-bar_axis = alt.Axis(values=TICKS) if log_scale else alt.Axis()
-color = alt.Color("algorithm_title:N", title="Алгоритм",
-                  sort=[t for a, t in zip(ok["algorithm"], ok["algorithm_title"])])
+bar_axis = alt.Axis(values=TICKS, format="~g") if log_scale else alt.Axis()
+color = alt.Color("algorithm_title:N", title="Алгоритм", scale=color_scale(), legend=alt.Legend(labelLimit=220))
 tooltip = ["algorithm_title", "device_label", "layer",
            alt.Tooltip("time_median_ms:Q", title="час, мс", format=".3f"),
            alt.Tooltip("peak_memory_mb:Q", title="пам'ять, МБ", format=".2f")]
@@ -129,7 +128,7 @@ with tab3:
             st.altair_chart(alt.Chart(s).mark_line(point=True).encode(
                 x=alt.X("height:O", title="Розмір входу (H = W)"),
                 y=alt.Y("ms:Q", title="Час, мс", scale=y_scale),
-                color=alt.Color("algorithm_title:N", title="Алгоритм"),
+                color=alt.Color("algorithm_title:N", title="Алгоритм", scale=color_scale(), legend=alt.Legend(labelLimit=220)),
                 strokeDash=alt.StrokeDash("what:N", title="Вимірювання"),
             ).properties(title="GPU: вплив копіювання даних між CPU і GPU", height=340), width="stretch")
 
@@ -142,7 +141,7 @@ with tab4:
         st.altair_chart(alt.Chart(inf).mark_line(point=True).encode(
             x=alt.X("batch_size:O", title="Розмір батчу"),
             y=alt.Y("time_per_image_ms:Q", title="Час на зображення, мс", scale=y_scale),
-            color=alt.Color("algorithm_title:N", title="Алгоритм"),
+            color=alt.Color("algorithm_title:N", title="Алгоритм", scale=color_scale(), legend=alt.Legend(labelLimit=220)),
             strokeDash=alt.StrokeDash("device_kind:N", title="Пристрій"),
             tooltip=["algorithm_title", "device_label", "batch_size", alt.Tooltip("accuracy:Q", format=".4f"),
                      alt.Tooltip("time_per_image_ms:Q", format=".4f")],

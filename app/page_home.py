@@ -40,7 +40,7 @@ rows = [
     }
     for cls in ALGORITHMS.values()
 ]
-st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", height=36 * (len(rows) + 1) + 3)
 
 st.subheader("Цей комп'ютер")
 cpu = describe_cpu()

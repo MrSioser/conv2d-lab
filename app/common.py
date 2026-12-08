@@ -29,6 +29,23 @@ ALGO_ORDER = ["direct", "direct_numba", "im2col", "fft", "winograd", "torch_cpu"
               "direct_cuda", "im2col_cuda", "fft_cuda", "winograd_cuda", "torch_cuda"]
 
 
+#: Постійний колір кожного алгоритму на всіх графіках: метод задає відтінок,
+#: GPU-версія того самого методу — темніший тон.
+ALGO_COLORS = {
+    "direct": "#257de0", "direct_numba": "#f47230", "im2col": "#00b894", "fft": "#f2a600",
+    "winograd": "#ee7fac", "torch_cpu": "#008a17",
+    "direct_cuda": "#0b4a91", "im2col_cuda": "#006b55", "fft_cuda": "#8a5f00",
+    "winograd_cuda": "#a8336a", "torch_cuda": "#004d0d",
+}
+
+
+def color_scale():
+    """Шкала кольорів Altair для назв алгоритмів (поле algorithm_title)."""
+    import altair as alt
+
+    return alt.Scale(domain=[algo_title(a) for a in ALGO_ORDER], range=[ALGO_COLORS[a] for a in ALGO_ORDER])
+
+
 def algo_title(name: str) -> str:
     cls = ALGORITHMS.get(name)
     return cls.title if cls else name

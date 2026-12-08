@@ -87,7 +87,7 @@ if len(ok):
         st.altair_chart(
             alt.Chart(ok).mark_bar().encode(
                 x=alt.X("time_median_ms:Q", title="Час (медіана), мс", scale=alt.Scale(type="symlog", constant=0.01),
-                          axis=alt.Axis(values=[0, 0.1, 1, 10, 100, 1000, 10000])),
+                          axis=alt.Axis(values=[0, 0.1, 1, 10, 100, 1000, 10000], format="~g")),
                 y=alt.Y("Алгоритм:N", sort="x", axis=alt.Axis(labelLimit=260)),
                 tooltip=["Алгоритм", alt.Tooltip("time_median_ms:Q", format=".3f")],
             ).properties(title="Час виконання (шкала, близька до логарифмічної)", height=260),
@@ -104,6 +104,11 @@ if len(ok):
                 width="stretch",
             )
 
+for col in ("time_median_ms", "time_min_ms", "peak_memory_mb", "rel_error", "gflops", "repeats"):
+    if col in df:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+if "message" in df:
+    df["message"] = df["message"].fillna("")
 table = df.rename(columns={
     "status": "Статус", "time_median_ms": "Час (медіана), мс", "time_min_ms": "Мін. час, мс",
     "peak_memory_mb": "Пам'ять, МБ", "rel_error": "Відносна похибка", "gflops": "GFLOPS", "repeats": "Повторів",
