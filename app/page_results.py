@@ -144,7 +144,7 @@ with tab4:
             strokeDash=alt.StrokeDash("device_kind:N", title="Пристрій"),
             tooltip=["algorithm_title", "device_label", "batch_size", alt.Tooltip("accuracy:Q", format=".4f"),
                      alt.Tooltip("time_per_image_ms:Q", format=".4f")],
-        ).properties(title="Інференс CNN на MNIST: час на одне зображення", height=360), width="stretch")
+        ).properties(title="Інференс CNN на MNIST: час на одне зображення", height=530), width="stretch")
         show = inf[["algorithm_title", "device_label", "batch_size", "n_images", "accuracy",
                     "time_per_image_ms", "conv_time_share"]].rename(columns={
             "algorithm_title": "Алгоритм", "device_label": "Пристрій", "batch_size": "Батч",
