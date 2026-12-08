@@ -29,6 +29,8 @@ DIAGRAMS = {
     "11_flow_winograd": "11 Блок-схема алгоритму Винограда",
     "12_flow_measure": "12 Блок-схема методики вимірювання",
     "13_flow_experiment": "13 Блок-схема виконання експерименту",
+    "27_problem_tree": "27 Дерево проблеми",
+    "28_goal_tree": "28 Дерево цілей",
 }
 
 
@@ -41,6 +43,8 @@ def main() -> None:
         subprocess.run(["dot", "-Tpng", str(SRC / f"{stem}.dot"), "-o", str(OUT / f"{title}.png")],
                        check=True, cwd=SRC)
         print("✓", title)
+    # 29 — діаграма послідовності (matplotlib)
+    subprocess.run(["python3", str(ROOT / "scripts" / "sequence_diagram.py")], check=True)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,31 @@
+digraph G {
+  graph [rankdir=LR, fontname="DejaVu Sans", pad=0.3, nodesep=0.3, ranksep=0.7, dpi=200, newrank=true];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style="rounded,filled", margin="0.14,0.08", width=2.2];
+  edge  [color="#334155", arrowsize=0.7];
+
+  g [label="ГОЛОВНА МЕТА\n\nОбґрунтування вибору\nметоду реалізації\nдвовимірної згортки\nна основі\nекспериментального\nпорівняння методів\nна CPU і GPU",
+     fillcolor="#dcfce7", color="#16a34a", penwidth=2, fontsize=12, width=3];
+
+  node [fillcolor="#eef2ff", color="#4f46e5"];
+  g1 [label="1. Проаналізувати методи\nі засоби реалізації згортки"];
+  g2 [label="2. Реалізувати методи\nз єдиним інтерфейсом\nна CPU і GPU"];
+  g3 [label="3. Розробити методику\nі засоби вимірювання"];
+  g4 [label="4. Провести\nекспериментальне\nдослідження"];
+  g5 [label="5. Узагальнити й наочно\nподати результати"];
+
+  node [fillcolor="#f8fafc", color="#64748b", fontsize=10];
+  t11 [label="Пряма згортка, im2col + GEMM,\nFFT, Winograd F(2×2, 3×3)"];
+  t12 [label="Засоби: NumPy, Numba,\nCuPy / CUDA, PyTorch / cuDNN"];
+  t21 [label="5 реалізацій на CPU,\n4 реалізації на GPU"];
+  t22 [label="Перевірка коректності\nвідносно PyTorch"];
+  t31 [label="Час (прогрів, медіана),\nпам'ять, похибка"];
+  t32 [label="База даних результатів\nз відновленням прогону"];
+  t41 [label="Вплив параметрів шару;\nвитрати пам'яті"];
+  t42 [label="CPU проти GPU на ResNet-18\nі VGG-16; інференс CNN"];
+  t51 [label="Веб-інтерфейс: демо,\nпорівняння, результати"];
+  t52 [label="Рекомендації щодо\nвибору методу"];
+
+  g -> {g1 g2 g3 g4 g5};
+  g1 -> {t11 t12}; g2 -> {t21 t22}; g3 -> {t31 t32}; g4 -> {t41 t42}; g5 -> {t51 t52};
+  { rank=same; g1; g2; g3; g4; g5; }
+}
