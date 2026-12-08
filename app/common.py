@@ -39,11 +39,23 @@ ALGO_COLORS = {
 }
 
 
-def color_scale():
-    """Шкала кольорів Altair для назв алгоритмів (поле algorithm_title)."""
+def color_scale(present=None):
+    """Шкала кольорів Altair для назв алгоритмів (поле algorithm_title).
+
+    present — назви алгоритмів, що є на графіку: легенда показує лише їх,
+    а кожен алгоритм зберігає свій колір на всіх графіках."""
     import altair as alt
 
-    return alt.Scale(domain=[algo_title(a) for a in ALGO_ORDER], range=[ALGO_COLORS[a] for a in ALGO_ORDER])
+    algos = [a for a in ALGO_ORDER if present is None or algo_title(a) in set(present)]
+    return alt.Scale(domain=[algo_title(a) for a in algos], range=[ALGO_COLORS[a] for a in algos])
+
+
+def algo_color(df):
+    """Кодування кольору за алгоритмом з легендою лише для наявних у df алгоритмів."""
+    import altair as alt
+
+    return alt.Color("algorithm_title:N", title="Алгоритм", scale=color_scale(df["algorithm_title"].unique()),
+                     legend=alt.Legend(labelLimit=220))
 
 
 def algo_title(name: str) -> str:

@@ -116,9 +116,12 @@ table = df.rename(columns={
 })
 cols = ["Алгоритм", "Статус", "Час (медіана), мс", "Мін. час, мс", "Пам'ять, МБ", "Відносна похибка", "GFLOPS",
         "Повторів", "Примітка"]
+# Пам'ять PyTorch на CPU не вимірюється: показуємо «—», а не None (тому стовпець текстовий).
+if "Пам'ять, МБ" in table:
+    table["Пам'ять, МБ"] = table["Пам'ять, МБ"].map(lambda v: "—" if pd.isna(v) else f"{v:.2f}")
 st.dataframe(table[[col for col in cols if col in table]], hide_index=True, width="stretch",
              column_config={"Відносна похибка": st.column_config.NumberColumn(format="%.2e"),
                             "Час (медіана), мс": st.column_config.NumberColumn(format="%.3f"),
                             "Мін. час, мс": st.column_config.NumberColumn(format="%.3f"),
-                            "Пам'ять, МБ": st.column_config.NumberColumn(format="%.2f"),
+                            "Пам'ять, МБ": st.column_config.TextColumn(),
                             "GFLOPS": st.column_config.NumberColumn(format="%.2f")})

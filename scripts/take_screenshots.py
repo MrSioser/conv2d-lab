@@ -33,7 +33,8 @@ def wait_ready(page: Page, extra_ms: int = 1500) -> None:
 
 def scroll_to(page: Page, text: str, offset: int = 24) -> None:
     """Прокручує область вмісту так, щоб елемент з текстом опинився вгорі."""
-    page.get_by_text(text, exact=False).first.evaluate(
+    # шукаємо лише в основній області: такий самий текст може бути в бічній панелі (фільтри)
+    page.locator('[data-testid="stMain"]').get_by_text(text, exact=False).first.evaluate(
         "(el, off) => { el.scrollIntoView({block: 'start'}); "
         "const m = document.querySelector('[data-testid=\"stMain\"]') || document.scrollingElement; "
         "m.scrollBy(0, -off); }", offset)
@@ -63,6 +64,8 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     def shot(page: Page, name: str) -> None:
+        page.mouse.move(VIEWPORT["width"] - 5, VIEWPORT["height"] - 5)  # курсор убік: без підказок і кнопок наведення
+        page.wait_for_timeout(400)
         page.screenshot(path=str(out / f"{name}.png"))
         print("✓", name)
 
@@ -81,7 +84,7 @@ def main() -> None:
         page.wait_for_selector('[data-testid="stMetric"]', timeout=120_000)
         wait_ready(page, 2500)
         shot(page, "03 Демо - вхідне зображення і результат розпізнавання")
-        scroll_to(page, "Карти ознак згорткових шарів")
+        scroll_to(page, "Час шарів", offset=90)
         shot(page, "04 Демо - карти ознак згорткових шарів")
 
         # Інше зображення й інший алгоритм
@@ -93,6 +96,7 @@ def main() -> None:
         combo.press("ArrowDown")  # відкриває список варіантів
         page.locator('[role="option"]', has_text="Winograd").first.click()
         wait_ready(page, 2500)
+        scroll_to(page, "Розпізнана цифра")
         shot(page, "05 Демо - випадкове зображення і алгоритм Винограда")
 
         # --- Порівняння
@@ -101,25 +105,22 @@ def main() -> None:
         page.get_by_role("button", name="Запустити").click()
         page.wait_for_selector('[data-testid="stMetric"]', timeout=300_000)
         wait_ready(page, 2500)
-        scroll_to(page, "Найшвидший загалом")
+        scroll_to(page, "Найшвидший загалом", offset=110)
         shot(page, "07 Порівняння алгоритмів - результати")
-        page.locator('[data-testid="stDataFrame"]').last.evaluate("el => el.scrollIntoView({block: 'center'})")
-        page.wait_for_timeout(800)
-        shot(page, "08 Порівняння алгоритмів - таблиця результатів")
 
         # --- Результати
         go(page, args.url, "Результати експериментів")
         page.wait_for_selector('[data-testid="stVegaLiteChart"], .vega-embed', timeout=120_000)
         wait_ready(page, 3000)
-        shot(page, "09 Результати - експеримент 1 CPU")
+        shot(page, "08 Результати - експеримент 1 CPU")
         scroll_to(page, "GPU: Tesla")
-        shot(page, "10 Результати - експеримент 1 GPU")
+        shot(page, "09 Результати - експеримент 1 GPU")
 
         tabs = [
-            ("2. Пам'ять", "11 Результати - експеримент 2 памʼять"),
-            ("3. CPU проти GPU", "12 Результати - експеримент 3 CPU проти GPU"),
-            ("4. Інференс CNN", "14 Результати - експеримент 4 інференс CNN"),
-            ("Усі дані", "15 Результати - усі дані"),
+            ("2. Пам'ять", "10 Результати - експеримент 2 памʼять"),
+            ("3. CPU проти GPU", "11 Результати - експеримент 3 CPU проти GPU"),
+            ("4. Інференс CNN", "13 Результати - експеримент 4 інференс CNN"),
+            ("Усі дані", "14 Результати - усі дані"),
         ]
         for tab, name in tabs:
             scroll_top(page)
@@ -127,8 +128,8 @@ def main() -> None:
             page.wait_for_timeout(3000)
             shot(page, name)
             if tab == "3. CPU проти GPU":
-                scroll_to(page, "Сумарний час на всіх шарах")
-                shot(page, "13 Результати - експеримент 3 сумарний час і копіювання даних")
+                scroll_to(page, "Сумарний час на всіх шарах", offset=90)
+                shot(page, "12 Результати - експеримент 3 сумарний час і копіювання даних")
 
         browser.close()
 
